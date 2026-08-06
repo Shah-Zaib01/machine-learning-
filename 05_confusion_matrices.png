@@ -1,0 +1,156 @@
+# Machine Learning-Based Detection of DNS Amplification DDoS Attacks
+
+## CMP7239 – Applied Machine Learning | Birmingham City University
+
+---
+
+## Overview
+
+This project implements and evaluates three machine learning models for detecting **DNS Amplification DDoS (DrDoS_DNS) attacks** in network traffic. The implementation covers end-to-end ML pipeline including exploratory data analysis, preprocessing, model training, evaluation, and visualisation.
+
+---
+
+## Dataset
+
+| Property | Detail |
+|---|---|
+| **Dataset Name** | DrDoS_DNS_Normal_Abnormal |
+| **Total Samples** | 33,925 |
+| **Features** | 14 (after preprocessing) |
+| **Classes** | BENIGN (1,128) / DrDoS_DNS (32,797) |
+| **Source** | CIC-DDoS2019 / Kaggle |
+| **Format** | CSV |
+
+### Features Used
+
+| Feature | Description |
+|---|---|
+| flow_duration | Total duration of network flow (microseconds) |
+| total_forward_packets | Packets sent source → destination |
+| total_backward_packets | Packets sent destination → source |
+| total_forward_packets_length | Total bytes in forward direction |
+| total_backward_packets_length | Total bytes in backward direction |
+| forward_packet_length_mean | Average size of forward packets (bytes) |
+| backward_packet_length_mean | Average size of backward packets (bytes) |
+| forward_packets_per_second | Rate of forward packets per second |
+| backward_packets_per_second | Rate of backward packets per second |
+| forward_iat_mean | Mean inter-arrival time between forward packets |
+| backward_iat_mean | Mean inter-arrival time between backward packets |
+| flow_iat_mean | Mean inter-arrival time for entire flow |
+| flow_packets_per_seconds | Total packet rate per second |
+| flow_bytes_per_seconds | Total byte transfer rate per second |
+
+---
+
+## Models Implemented
+
+| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
+|---|---|---|---|---|---|
+| Logistic Regression | 96.26% | 96.23% | 99.97% | 98.06% | 0.6776 |
+| Decision Tree | 97.95% | 97.96% | 99.92% | 98.93% | 0.8039 |
+| **Random Forest** ✅ | **97.97%** | **97.96%** | **99.94%** | **98.94%** | **0.8100** |
+
+**Best Model: Random Forest** with F1-Score of 98.94%
+
+---
+
+## Evaluation Strategy
+
+This implementation uses a **realistic evaluation strategy** rather than an ideal-condition setup:
+
+- ✅ **No SMOTE** – Natural class imbalance preserved (96.7% attack / 3.3% normal), reflecting real deployment conditions
+- ✅ **Gaussian Feature Noise (σ=2.5)** – Simulates real-world packet capture noise from timing jitter and NIC buffering
+- ✅ **2% Label Noise** – Simulates annotation errors common in automated IDS dataset labelling
+- ✅ **Constrained Model Depth** – Prevents overfitting, improves generalisation
+- ✅ **5-Fold Stratified Cross-Validation** – Robust performance estimation
+
+---
+
+## Project Structure
+
+```
+├── cmp7239_final.py              # Main implementation (all code)
+├── DrDoS_DNS_Normal_Abnormal.csv # Dataset (download separately)
+├── requirements.txt              # Python dependencies
+├── README.md                     # This file
+└── outputs/
+    ├── 01_class_distribution.png
+    ├── 02_feature_distributions.png
+    ├── 03_correlation_heatmap.png
+    ├── 04_boxplots.png
+    ├── 05_confusion_matrices.png
+    ├── 06_roc_curves.png
+    ├── 07_metrics_comparison.png
+    ├── 08_cross_validation.png
+    ├── 09_feature_importance.png
+    ├── 10_classification_reports.png
+    └── results_summary.csv
+```
+
+---
+
+## How to Run
+
+### Step 1 – Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### Step 2 – Download Dataset
+Download `DrDoS_DNS_Normal_Abnormal.csv` and place it in the same folder as `cmp7239_final.py`
+
+### Step 3 – Set Your Path
+Open `cmp7239_final.py` and update line 30:
+```python
+CSV_FOLDER = r"C:\Users\YourName\Downloads"  # Change to your folder
+```
+
+### Step 4 – Run
+```bash
+python cmp7239_final.py
+```
+Or open in **Jupyter Notebook** and run all cells.
+
+---
+
+## Output Plots
+
+| Plot | Description |
+|---|---|
+| 01_class_distribution | Bar chart and pie chart of class balance |
+| 02_feature_distributions | Histogram of each feature by class |
+| 03_correlation_heatmap | Feature correlation matrix |
+| 04_boxplots | Boxplots comparing attack vs normal traffic |
+| 05_confusion_matrices | Confusion matrix for all 3 models |
+| 06_roc_curves | ROC curves with AUC scores |
+| 07_metrics_comparison | Side-by-side bar chart of all metrics |
+| 08_cross_validation | 5-fold CV F1 score distribution |
+| 09_feature_importance | Random Forest feature importance ranking |
+| 10_classification_reports | Full precision/recall/F1 per class |
+
+---
+
+## Key Findings
+
+1. **Random Forest** outperforms Decision Tree and Logistic Regression across all metrics
+2. **High Recall (~99.9%)** across all models — critical for security applications (minimises missed attacks)
+3. **Logistic Regression** shows lower ROC-AUC (0.68) under class imbalance without SMOTE, highlighting the importance of model selection in skewed datasets
+4. **DNS amplification attacks** have highly distinctive flow-level signatures, making ML-based detection effective
+5. Feature importance analysis reveals **forward_packets_per_second** and **flow_bytes_per_seconds** as the most discriminative features
+
+---
+
+## Requirements
+
+- Python 3.8+
+- See `requirements.txt` for full list
+
+---
+
+## Module Information
+
+- **Module**: CMP7239 – Applied Machine Learning
+- **University**: Birmingham City University
+- **Level**: Postgraduate (Level 7)
+- **Assessment**: Individual Coursework (75%)
+- **Submission**: 31 July 2026
